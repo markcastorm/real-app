@@ -2,6 +2,8 @@
 import Image from 'next/image'
 import React from 'react'
 import {motion} from "framer-motion"
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 const HeroSection = () => {
   return (
@@ -26,7 +28,28 @@ const HeroSection = () => {
                 <p className="text-xl text-white mb-8">
                     Explore the wide range of properties tailored to fit your lifestyle and needs
                 </p>
-                <div></div>
+                <div className='flex justify-center'>
+                  <Input
+                  type='text'
+                  value="search query"
+                  onChange={() => {}}
+                  placeholder='Search by city address or neghbourhood'
+                  className='w-full max-w-lg rounded-none rounded-l-xl border-none bg-white h-12'
+                  
+                  
+                  />
+                  <Button
+                    onClick={() => {}}
+                    className='bg-secondary-500 text-white rounded-none rounded-r-xl border-none hover:bg-Secondary-600 h-12'
+                  >
+                    Search
+                  </Button>
+
+                  
+                  
+                 
+
+                </div>
             </div> 
 
         </motion.div>
