@@ -4,6 +4,7 @@ import React from 'react';
 import { Amplify } from 'aws-amplify';
 import { Authenticator, Heading, useAuthenticator, View } from '@aws-amplify/ui-react';
 import { signUp } from 'aws-amplify/auth';
+import '@aws-amplify/ui-react/styles.css';
 
 
 
@@ -28,14 +29,14 @@ const components = {
                     </span>
                 </Heading>
                 <p className="text-muted-foreground mt-2">
-                    <
+                    <span className='font-bold'>Welcome!</span>Kindly signIn to continue
                 </p>
 
             </View>
         )
-    }
+    },
 
-}
+};
 
 const formFields = {
     signIn: {
