@@ -14,14 +14,28 @@ export const api = createApi({
           const session=await fetchAuthSession();
           const { idToken } = session.tokens ?? {};
           const user = await getCurrentUser();
-          const USERRole = idToken?.payload["custom:role"] as string;
+          const userRole = idToken?.payload["custom:role"] as string;
+          const endpint = 
+            userRole === "managers"
+               ? `/managers/${user.userId}`
+               : `/tenants/${user.userId}`;
 
-        } catch (error) {
+          let userDetailResponse = await fetchwithBQ(endpoint);
 
+          //if user doesnt exist create new user
+          return {
+            data: {
+              cognitoInfo: { ...user },
+              userInfo: userDetailsResponse.data as Tenant | Manager,
+              userRole,
+            },
+          };
+        } catch (error: any) {
+          return {error: error.message || "Could not fetch user data"};
         }
 
-      }
-    })
+      },
+    }),
   }),
 });
 
