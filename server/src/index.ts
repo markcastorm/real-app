@@ -4,7 +4,9 @@ import bodyParser from "body-parser";
 import cors from "cors"
 import helmet from "helmet";
 import morgan from "morgan";
+import { authMiddleware } from "./middleware/authMiddleware";
 /*ROUTES IMPORT*/
+import tenantRoutes from "./routes/tenantRoutes";
 
 
 
@@ -22,6 +24,8 @@ app.use(bodyParser.urlencoded({ extended: false}))
 app.get('/', (req, res) => {
     res.send("This is home route");
 });
+
+app.use("/tenats", authMiddleware(["tenant"]), tenantRoutes);
 
 /* SERVER */
 const port = Number(process.env.PORT) || 3002;
