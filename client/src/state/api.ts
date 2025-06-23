@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { fetchAuthSession, getCurrentUser } from "aws-amplify/auth";
 
 export const api = createApi({
   baseQuery: fetchBaseQuery({
@@ -6,7 +7,22 @@ export const api = createApi({
   }),
   reducerPath: "api",
   tagTypes: [],
-  endpoints: (build) => ({}),
+  endpoints: (build) => ({
+    getAuthUser: build.query<User, void>({
+      queryFn: async(_N_E_STYLE_LOAD, _queryApi, _extraoptions, fetchwithBQ) => {
+        try {
+          const session=await fetchAuthSession();
+          const { idToken } = session.tokens ?? {};
+          const user = await getCurrentUser();
+          const USERRole = idToken?.payload["custom:role"] as string;
+
+        } catch (error) {
+
+        }
+
+      }
+    })
+  }),
 });
 
 export const {} = api;
