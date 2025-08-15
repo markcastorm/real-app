@@ -1,6 +1,5 @@
 import { LucideIcon } from "lucide-react";
-import { AuthUser } from "aws-amplify/auth";
-import { Manager, Tenant, Property, Application } from "./prismaTypes";
+import { Property, Application } from "./prismaTypes";
 import { MotionProps as OriginalMotionProps } from "framer-motion";
 
 declare module "framer-motion" {
@@ -131,9 +130,24 @@ declare global {
   }
 
   interface User {
-    cognitoInfo: AuthUser;
-    userInfo: Tenant | Manager;
-    userRole: JsonObject | JsonPrimitive | JsonArray;
+    cognitoInfo: {
+      userId: string;
+      username: string;
+    };
+    userInfo: {
+      id: number;
+      username: string;
+      email: string;
+      role: string;
+      is_active: boolean;
+      email_verified: boolean;
+      created_at: string;
+      updated_at: string;
+      profile?: Record<string, unknown>;
+      tenant_details?: Record<string, unknown>;
+      manager_details?: Record<string, unknown>;
+    };
+    userRole: string;
   }
 }
 

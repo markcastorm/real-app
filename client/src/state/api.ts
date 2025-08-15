@@ -1,51 +1,224 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { fetchAuthSession, getCurrentUser } from "aws-amplify/auth";
+import Cookies from "js-cookie";
+
+interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+interface SignupRequest {
+  username: string;
+  email: string;
+  password: string;
+  role: "tenant" | "manager";
+}
+
+interface AuthResponse {
+  access_token: string;
+  user: {
+    id: number;
+    username: string;
+    email: string;
+    role: string;
+    is_active: boolean;
+    email_verified: boolean;
+    created_at: string;
+    updated_at: string;
+  };
+}
 
 export const api = createApi({
   baseQuery: fetchBaseQuery({
-    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
-    prepareHeaders: async (headers) => {
-      const session=await fetchAuthSession();
-      const { idToken } = session.tokens ?? {};
-      if (idToken) {
-        headers.set("Authorization", `Bearer ${idToken}`)
+    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:5000",
+    prepareHeaders: (headers) => {
+      const token = Cookies.get("auth_token");
+      if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
       }
       return headers;
-
-    }
+    },
   }),
   reducerPath: "api",
-  tagTypes: [],
+  tagTypes: ["User", "Properties", "Applications", "Tenants", "Managers"],
   endpoints: (build) => ({
-    getAuthUser: build.query<User, void>({
-      queryFn: async(_N_E_STYLE_LOAD, _queryApi, _extraoptions, fetchwithBQ) => {
-        try {
-          const session=await fetchAuthSession();
-          const { idToken } = session.tokens ?? {};
-          const user = await getCurrentUser();
-          const userRole = idToken?.payload["custom:role"] as string;
-          const endpint = 
-            userRole === "managers"
-               ? `/managers/${user.userId}`
-               : `/tenants/${user.userId}`;
-
-          let userDetailResponse = await fetchwithBQ(endpoint);
-
-          //if user doesnt exist create new user
-          return {
-            data: {
-              cognitoInfo: { ...user },
-              userInfo: userDetailsResponse.data as Tenant | Manager,
-              userRole,
-            },
-          };
-        } catch (error: any) {
-          return {error: error.message || "Could not fetch user data"};
+    login: build.mutation<AuthResponse, LoginRequest>({
+      query: (credentials) => ({
+        url: "/login",
+        method: "POST",
+        body: credentials,
+      }),
+      transformResponse: (response: AuthResponse) => {
+        if (response.access_token) {
+          Cookies.set("auth_token", response.access_token, { expires: 1 });
         }
-
+        return response;
       },
+    }),
+    signup: build.mutation<AuthResponse, SignupRequest>({
+      query: (userData) => ({
+        url: "/signup",
+        method: "POST",
+        body: userData,
+      }),
+      transformResponse: (response: AuthResponse) => {
+        console.log("🍪 Setting auth token from signup response:", response);
+        if (response.access_token) {
+          Cookies.set("auth_token", response.access_token, { expires: 1 });
+          console.log("✅ Auth token set in cookies");
+        } else {
+          console.log("❌ No access token in response");
+        }
+        return response;
+      },
+    }),
+    logout: build.mutation<{ message: string }, void>({
+      query: () => ({
+        url: "/logout",
+        method: "POST",
+      }),
+      transformResponse: (response: { message: string }) => {
+        Cookies.remove("auth_token");
+        return response;
+      },
+    }),
+    getAuthUser: build.query<User, void>({
+      query: () => "/me",
+      providesTags: ["User"],
+      transformResponse: (response: { user: Record<string, unknown> }) => {
+        const user = response.user;
+        return {
+          cognitoInfo: {
+            userId: (user.id as number).toString(),
+            username: user.username as string,
+          },
+          userInfo: user as User["userInfo"],
+          userRole: user.role as string,
+        };
+      },
+    }),
+    // Properties
+    getProperties: build.query<any[], any>({
+      query: (params = {}) => {
+        const searchParams = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            if (Array.isArray(value)) {
+              searchParams.append(key, value.join(','));
+            } else {
+              searchParams.append(key, value.toString());
+            }
+          }
+        });
+        return `/properties?${searchParams.toString()}`;
+      },
+      providesTags: ["Properties"],
+    }),
+    getPropertyById: build.query<any, number>({
+      query: (id) => `/properties/${id}`,
+      providesTags: ["Properties"],
+    }),
+    getManagerProperties: build.query<any[], string>({
+      query: (managerId) => `/managers/${managerId}/properties`,
+      providesTags: ["Properties"],
+    }),
+    getTenantFavorites: build.query<any[], string>({
+      query: (tenantId) => `/tenants/${tenantId}/favorites`,
+      providesTags: ["Properties"],
+    }),
+    toggleFavorite: build.mutation<any, { tenantId: number; propertyId: number }>({
+      query: (data) => ({
+        url: "/favorites/toggle",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["Properties"],
+    }),
+    // Applications
+    createApplication: build.mutation<any, any>({
+      query: (data) => ({
+        url: "/applications",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["Applications"],
+    }),
+    getApplications: build.query<any[], any>({
+      query: (params = {}) => {
+        const searchParams = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            searchParams.append(key, value.toString());
+          }
+        });
+        return `/applications?${searchParams.toString()}`;
+      },
+      providesTags: ["Applications"],
+    }),
+    getTenantApplications: build.query<any[], string>({
+      query: (tenantId) => `/tenants/${tenantId}/applications`,
+      providesTags: ["Applications"],
+    }),
+    getManagerApplications: build.query<any[], string>({
+      query: (managerId) => `/managers/${managerId}/applications`,
+      providesTags: ["Applications"],
+    }),
+    updateApplicationStatus: build.mutation<any, { id: number; status: string }>({
+      query: ({ id, status }) => ({
+        url: `/applications/${id}/status`,
+        method: "PUT",
+        body: { status },
+      }),
+      invalidatesTags: ["Applications"],
+    }),
+    // Tenants
+    getTenant: build.query<any, string>({
+      query: (userId) => `/tenants/user/${userId}`,
+      providesTags: ["Tenants"],
+    }),
+    createTenant: build.mutation<any, any>({
+      query: (data) => ({
+        url: "/tenants",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["Tenants"],
+    }),
+    // Managers
+    getManager: build.query<any, string>({
+      query: (userId) => `/managers/user/${userId}`,
+      providesTags: ["Managers"],
+    }),
+    createManager: build.mutation<any, any>({
+      query: (data) => ({
+        url: "/managers",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["Managers"],
     }),
   }),
 });
 
-export const {} = api;
+export const {
+  useLoginMutation,
+  useSignupMutation,
+  useLogoutMutation,
+  useGetAuthUserQuery,
+  // Properties
+  useGetPropertiesQuery,
+  useGetPropertyByIdQuery,
+  useGetManagerPropertiesQuery,
+  useGetTenantFavoritesQuery,
+  useToggleFavoriteMutation,
+  // Applications
+  useCreateApplicationMutation,
+  useGetApplicationsQuery,
+  useGetTenantApplicationsQuery,
+  useGetManagerApplicationsQuery,
+  useUpdateApplicationStatusMutation,
+  // Tenants & Managers
+  useGetTenantQuery,
+  useCreateTenantMutation,
+  useGetManagerQuery,
+  useCreateManagerMutation,
+} = api;
