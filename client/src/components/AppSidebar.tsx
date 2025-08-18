@@ -55,14 +55,9 @@ const AppSidebar: React.FC<AppSidebarProps> = ({ userType }) => {
 
   const managerItems = [
     {
-      title: "My Properties",
+      title: "Properties",
       url: "/managers/properties",
       icon: Building,
-    },
-    {
-      title: "Add Property",
-      url: "/managers/newproperty",
-      icon: Plus,
     },
     {
       title: "Applications",
@@ -70,9 +65,19 @@ const AppSidebar: React.FC<AppSidebarProps> = ({ userType }) => {
       icon: FileText,
     },
     {
-      title: "Analytics",
-      url: "/managers/analytics",
+      title: "Tenants",
+      url: "/managers/tenants",
+      icon: Users,
+    },
+    {
+      title: "Billing History",
+      url: "/managers/billing",
       icon: BarChart3,
+    },
+    {
+      title: "Payment Methods",
+      url: "/managers/payments",
+      icon: Settings,
     },
     {
       title: "Settings",

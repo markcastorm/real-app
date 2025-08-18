@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, Numeric, DateTime, ForeignKey, Date, Text, Enum
+from sqlalchemy import Column, Integer, String, Numeric, DateTime, ForeignKey, Date, Text, Enum
 from sqlalchemy.orm import relationship
 from datetime import datetime
 import enum
@@ -13,41 +13,36 @@ class LeaseStatus(enum.Enum):
 
 
 class Lease(db.Model):
-    __tablename__ = 'leases'
+    __tablename__ = 'Lease'  # Match Prisma table name (capitalized)
     
     id = Column(Integer, primary_key=True)
-    tenant_id = Column(Integer, ForeignKey('tenants.id'), nullable=False)
-    property_id = Column(Integer, ForeignKey('properties.id'), nullable=False)
+    tenant_cognito_id = Column('tenantCognitoId', String, nullable=False)  # Temporarily removed ForeignKey
+    property_id = Column('propertyId', Integer, ForeignKey('Property.id'), nullable=False)
     
-    start_date = Column(Date, nullable=False)
-    end_date = Column(Date, nullable=False)
-    monthly_rent = Column(Numeric(10, 2), nullable=False)
-    security_deposit = Column(Numeric(10, 2))
-    status = Column(Enum(LeaseStatus), default=LeaseStatus.PENDING, nullable=False)
+    start_date = Column('startDate', DateTime, nullable=False)  # Prisma uses DateTime, not Date
+    end_date = Column('endDate', DateTime, nullable=False)
+    rent = Column(Numeric, nullable=False)  # Prisma field name is "rent"
+    deposit = Column(Numeric, nullable=False)  # Prisma field name is "deposit"
     
-    terms_and_conditions = Column(Text)
-    special_provisions = Column(Text)
+    # Note: Prisma schema doesn't have status, terms, etc.
+    # These are our business logic extensions
     
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-    
-    # Relationships
-    tenant = relationship("Tenant", back_populates="leases")
-    property = relationship("Property", back_populates="leases")
+    # Relationships - temporarily disabled back_populates for testing
+    # tenant = relationship("Tenant", back_populates="leases")
+    # property = relationship("Property", back_populates="leases")  # Temporarily disabled
     payments = relationship("Payment", back_populates="lease")
+    application = relationship("Application", back_populates="lease")
     
     def to_dict(self):
         return {
             'id': self.id,
-            'tenant_id': self.tenant_id,
+            'tenant_cognito_id': self.tenant_cognito_id,
             'property_id': self.property_id,
             'start_date': self.start_date.isoformat(),
             'end_date': self.end_date.isoformat(),
-            'monthly_rent': float(self.monthly_rent),
-            'security_deposit': float(self.security_deposit) if self.security_deposit else None,
-            'status': self.status.value,
-            'terms_and_conditions': self.terms_and_conditions,
-            'special_provisions': self.special_provisions,
-            'created_at': self.created_at.isoformat(),
-            'updated_at': self.updated_at.isoformat()
+            'rent': float(self.rent),
+            'monthly_rent': float(self.rent),  # Alias for compatibility
+            'deposit': float(self.deposit),
+            'security_deposit': float(self.deposit),  # Alias for compatibility
+            'property': self.property.to_dict() if self.property else None
         }

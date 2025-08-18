@@ -2,18 +2,25 @@
 
 import React from "react";
 import { useAuth } from "@/app/(auth)/authProvider";
-import { useGetTenantFavoritesQuery } from "@/state/api";
+import { useGetTenantFavoritesQuery, useToggleFavoriteMutation } from "@/state/api";
 import Card from "@/components/Card";
 import Header from "@/components/Header";
 import Loading from "@/components/Loading";
 
 const FavoritesPage = () => {
   const { user } = useAuth();
+  const [toggleFavorite] = useToggleFavoriteMutation();
   
-  const { data: favorites, isLoading, error } = useGetTenantFavoritesQuery(
-    user?.cognitoInfo?.userId || "",
-    { skip: !user?.cognitoInfo?.userId }
-  );
+  const { data: favorites, isLoading, error } = useGetTenantFavoritesQuery();
+
+  const handleFavoriteToggle = async (propertyId: number) => {
+    try {
+      await toggleFavorite({ propertyId }).unwrap();
+    } catch (error) {
+      console.error('Error toggling favorite:', error);
+      alert('Error updating favorite. Please try again.');
+    }
+  };
 
   if (isLoading) return <Loading />;
 
@@ -33,12 +40,13 @@ const FavoritesPage = () => {
       
       {favorites && favorites.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-          {favorites.map((property: any) => (
+          {favorites.map((favorite: any) => (
             <Card
-              key={property.id}
-              property={property}
-              userRole="tenant"
-              isFavorited={true}
+              key={favorite.id}
+              property={favorite.property}
+              isFavorite={true}
+              onFavoriteToggle={() => handleFavoriteToggle(favorite.property.id)}
+              propertyLink={`/properties/${favorite.property.id}`}
             />
           ))}
         </div>

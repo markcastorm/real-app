@@ -1,4 +1,4 @@
-from models import db, User, UserRole, Profile, TenantDetail, ManagerDetail, Tenant, Manager
+from models import db, User, UserRole, Profile, TenantDetail, ManagerDetail, Tenant
 
 
 class AuthService:
@@ -43,24 +43,30 @@ class AuthService:
     @staticmethod
     def _create_user_profile(user_id, role, username, email):
         """Create user profile and role-specific details"""
-        # Create basic profile
+        # Create basic profile with required fields
         profile = Profile(
             user_id=user_id,
-            first_name=username.split('_')[0] if '_' in username else username
+            first_name=username.split('_')[0] if '_' in username else username,
+            last_name=username.split('_')[1] if '_' in username else "User",
+            phone_number="000-000-0000",  # Default phone number
+            location="Not specified"  # Default location
         )
         db.session.add(profile)
         
         # Create role-specific details
         if role == 'tenant':
             tenant_details = TenantDetail(user_id=user_id)
-            tenant = Tenant(user_id=user_id)
+            tenant = Tenant(
+                cognito_id=f"user_{user_id}",  # Use cognito_id field instead of user_id
+                name=username,
+                email=email,
+                phone_number="000-000-0000"  # Default phone number
+            )
             db.session.add(tenant_details)
             db.session.add(tenant)
         else:  # manager
             manager_details = ManagerDetail(user_id=user_id)
-            manager = Manager(user_id=user_id)
             db.session.add(manager_details)
-            db.session.add(manager)
         
         db.session.commit()
     

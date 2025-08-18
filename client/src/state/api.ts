@@ -97,7 +97,7 @@ export const api = createApi({
       },
     }),
     // Properties
-    getProperties: build.query<any[], any>({
+    getProperties: build.query<{properties: any[], total: number, pages: number, current_page: number, per_page: number, has_next: boolean, has_prev: boolean}, any>({
       query: (params = {}) => {
         const searchParams = new URLSearchParams();
         Object.entries(params).forEach(([key, value]) => {
@@ -121,15 +121,15 @@ export const api = createApi({
       query: (managerId) => `/managers/${managerId}/properties`,
       providesTags: ["Properties"],
     }),
-    getTenantFavorites: build.query<any[], string>({
-      query: (tenantId) => `/tenants/${tenantId}/favorites`,
+    getTenantFavorites: build.query<any[], void>({
+      query: () => `/tenants/favorites`,
       providesTags: ["Properties"],
     }),
-    toggleFavorite: build.mutation<any, { tenantId: number; propertyId: number }>({
+    toggleFavorite: build.mutation<any, { propertyId: number }>({
       query: (data) => ({
         url: "/favorites/toggle",
         method: "POST",
-        body: data,
+        body: { property_id: data.propertyId },
       }),
       invalidatesTags: ["Properties"],
     }),
@@ -196,6 +196,35 @@ export const api = createApi({
       }),
       invalidatesTags: ["Managers"],
     }),
+    // Images
+    uploadPropertyImages: build.mutation<any, { propertyId: number; formData: FormData }>({
+      query: ({ propertyId, formData }) => ({
+        url: `/properties/${propertyId}/images/upload`,
+        method: "POST",
+        body: formData,
+      }),
+      invalidatesTags: ["Properties"],
+    }),
+    deletePropertyImage: build.mutation<any, { propertyId: number; imageUrl: string }>({
+      query: (data) => ({
+        url: "/properties/images/delete",
+        method: "DELETE",
+        body: { property_id: data.propertyId, image_url: data.imageUrl },
+      }),
+      invalidatesTags: ["Properties"],
+    }),
+    reorderPropertyImages: build.mutation<any, { propertyId: number; imageOrder: string[] }>({
+      query: (data) => ({
+        url: "/properties/images/reorder",
+        method: "PUT",
+        body: { property_id: data.propertyId, image_order: data.imageOrder },
+      }),
+      invalidatesTags: ["Properties"],
+    }),
+    getPropertyImages: build.query<any, number>({
+      query: (propertyId) => `/properties/${propertyId}/images`,
+      providesTags: ["Properties"],
+    }),
   }),
 });
 
@@ -221,4 +250,12 @@ export const {
   useCreateTenantMutation,
   useGetManagerQuery,
   useCreateManagerMutation,
+  // Images
+  useUploadPropertyImagesMutation,
+  useDeletePropertyImageMutation,
+  useReorderPropertyImagesMutation,
+  useGetPropertyImagesQuery,
 } = api;
+
+// Alias for convenience
+export const useGetPropertyQuery = useGetPropertyByIdQuery;

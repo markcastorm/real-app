@@ -41,9 +41,14 @@ const Navbar = () => {
           </Link>
         </div>
         
-        <p className="text-primary-200 hidden md:block">
-          Discover your perfect rental apartment with our advanced search
-        </p>
+        <div className="hidden md:flex items-center gap-6">
+          <Link href="/search" className="text-primary-200 hover:text-white transition-colors">
+            Search Properties
+          </Link>
+          <p className="text-primary-200 text-sm">
+            Discover your perfect rental apartment
+          </p>
+        </div>
         
         <div className="flex items-center gap-5">
           {isAuthenticated ? (

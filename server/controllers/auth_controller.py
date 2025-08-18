@@ -1,7 +1,7 @@
 from flask import request, jsonify
 from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required, get_jwt
 from sqlalchemy import or_
-from models import db, User, UserRole, Profile, TenantDetail, ManagerDetail, Tenant, Manager
+from models import db, User, UserRole, Profile, TenantDetail, ManagerDetail, Tenant
 from services.auth_service import AuthService
 
 
