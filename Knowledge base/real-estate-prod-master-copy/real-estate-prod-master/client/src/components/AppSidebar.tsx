@@ -1,135 +1,154 @@
-import { usePathname } from "next/navigation";
 import React from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
 import {
   Sidebar,
   SidebarContent,
-  SidebarHeader,
+  SidebarGroup,
+  SidebarGroupContent,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  useSidebar,
-} from "./ui/sidebar";
+  SidebarHeader,
+  SidebarFooter,
+} from "@/components/ui/sidebar";
 import {
-  Building,
-  FileText,
-  Heart,
   Home,
-  Menu,
+  Heart,
+  FileText,
   Settings,
-  X,
+  Building,
+  Users,
+  DollarSign,
+  CreditCard,
+  BarChart3,
+  Grid3X3,
+  List,
 } from "lucide-react";
-import { NAVBAR_HEIGHT } from "@/lib/constants";
-import { cn } from "@/lib/utils";
-import Link from "next/link";
 
-const AppSidebar = ({ userType }: AppSidebarProps) => {
+interface AppSidebarProps {
+  userType: "manager" | "tenant";
+}
+
+const AppSidebar: React.FC<AppSidebarProps> = ({ userType }) => {
   const pathname = usePathname();
-  const { toggleSidebar, open } = useSidebar();
 
-  const navLinks =
-    userType === "manager"
-      ? [
-          { icon: Building, label: "Properties", href: "/managers/properties" },
-          {
-            icon: FileText,
-            label: "Applications",
-            href: "/managers/applications",
-          },
-          { icon: Settings, label: "Settings", href: "/managers/settings" },
-        ]
-      : [
-          { icon: Heart, label: "Favorites", href: "/tenants/favorites" },
-          {
-            icon: FileText,
-            label: "Applications",
-            href: "/tenants/applications",
-          },
-          { icon: Home, label: "Residences", href: "/tenants/residences" },
-          { icon: Settings, label: "Settings", href: "/tenants/settings" },
-        ];
+  const tenantItems = [
+    {
+      title: "Favorites",
+      url: "/tenants/favorites",
+      icon: Heart,
+    },
+    {
+      title: "Browse Properties",
+      url: "/tenants/residences",
+      icon: Home,
+    },
+    {
+      title: "My Applications",
+      url: "/tenants/applications",
+      icon: FileText,
+    },
+    {
+      title: "Settings",
+      url: "/tenants/settings",
+      icon: Settings,
+    },
+  ];
+
+  const managerItems = [
+    {
+      title: "Properties",
+      url: "/managers/properties",
+      icon: Building,
+    },
+    {
+      title: "Applications",
+      url: "/managers/applications",
+      icon: FileText,
+    },
+    {
+      title: "Tenants",
+      url: "/managers/tenants",
+      icon: Users,
+    },
+    {
+      title: "Billing History",
+      url: "/managers/billing",
+      icon: DollarSign,
+    },
+    {
+      title: "Payment Methods",
+      url: "/managers/payments",
+      icon: CreditCard,
+    },
+    {
+      title: "Settings",
+      url: "/managers/settings",
+      icon: Settings,
+    },
+  ];
+
+  const items = userType === "tenant" ? tenantItems : managerItems;
 
   return (
-    <Sidebar
-      collapsible="icon"
-      className="fixed left-0 bg-white shadow-lg"
-      style={{
-        top: `${NAVBAR_HEIGHT}px`,
-        height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
-      }}
-    >
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <div
-              className={cn(
-                "flex min-h-[56px] w-full items-center pt-3 mb-3",
-                open ? "justify-between px-6" : "justify-center"
-              )}
-            >
-              {open ? (
-                <>
-                  <h1 className="text-xl font-bold text-gray-800">
-                    {userType === "manager" ? "Manager View" : "Renter View"}
-                  </h1>
-                  <button
-                    className="hover:bg-gray-100 p-2 rounded-md"
-                    onClick={() => toggleSidebar()}
-                  >
-                    <X className="h-6 w-6 text-gray-600" />
-                  </button>
-                </>
-              ) : (
-                <button
-                  className="hover:bg-gray-100 p-2 rounded-md"
-                  onClick={() => toggleSidebar()}
-                >
-                  <Menu className="h-6 w-6 text-gray-600" />
-                </button>
-              )}
-            </div>
-          </SidebarMenuItem>
-        </SidebarMenu>
+    <Sidebar className="border-r border-gray-200">
+      {/* Header with Logo */}
+      <SidebarHeader className="border-b border-gray-200 px-6 py-4">
+        <Link href="/" className="flex items-center gap-3">
+          <div className="h-8 w-8 bg-gray-900 rounded-lg flex items-center justify-center">
+            <span className="text-white font-bold text-sm">BC</span>
+          </div>
+          <div className="flex flex-col">
+            <span className="text-lg font-bold text-gray-900">BASECLUB</span>
+          </div>
+        </Link>
       </SidebarHeader>
-
-      <SidebarContent>
-        <SidebarMenu>
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href;
-
-            return (
-              <SidebarMenuItem key={link.href}>
-                <SidebarMenuButton
-                  asChild
-                  className={cn(
-                    "flex items-center px-7 py-7",
-                    isActive
-                      ? "bg-gray-100"
-                      : "text-gray-600 hover:bg-gray-100",
-                    open ? "text-blue-600" : "ml-[5px]"
-                  )}
-                >
-                  <Link href={link.href} className="w-full" scroll={false}>
-                    <div className="flex items-center gap-3">
-                      <link.icon
-                        className={`h-5 w-5 ${
-                          isActive ? "text-blue-600" : "text-gray-600"
-                        }`}
-                      />
-                      <span
-                        className={`font-medium ${
-                          isActive ? "text-blue-600" : "text-gray-600"
-                        }`}
-                      >
-                        {link.label}
-                      </span>
-                    </div>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            );
-          })}
-        </SidebarMenu>
+      
+      {/* Main Navigation */}
+      <SidebarContent className="px-3 py-4">
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu className="space-y-1">
+              {items.map((item) => {
+                const isActive = pathname === item.url;
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton 
+                      asChild 
+                      size="lg"
+                      className={`
+                        w-full justify-start px-3 py-3 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-all duration-200
+                        ${isActive 
+                          ? 'bg-gray-900 text-white hover:bg-gray-800 hover:text-white shadow-sm' 
+                          : ''
+                        }
+                      `}
+                    >
+                      <Link href={item.url} className="flex items-center gap-3 w-full">
+                        <item.icon 
+                          size={20} 
+                          className={`
+                            ${isActive ? 'text-white' : 'text-gray-500'}
+                          `}
+                        />
+                        <span className="font-medium text-sm">{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
+
+      {/* Footer - Optional user info or additional actions */}
+      <SidebarFooter className="border-t border-gray-200 p-4">
+        <div className="text-xs text-gray-500 text-center">
+          {userType === "manager" ? "Manager Dashboard" : "Tenant Portal"}
+        </div>
+      </SidebarFooter>
     </Sidebar>
   );
 };
