@@ -100,27 +100,49 @@ body,
   -webkit-line-clamp: 2;
 }
 
-.mapboxgl-popup-content {
-  @apply !bg-primary-700;
-  @apply !rounded-lg;
-  @apply !py-2;
-  @apply !px-3;
+/* Leaflet Map Styles */
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  z-index: 0;
 }
 
-.mapboxgl-popup-anchor-top .mapboxgl-popup-tip {
-  @apply !border-b-primary-700;
+/* Custom Leaflet marker icon */
+.custom-div-icon {
+  background: none !important;
+  border: none !important;
 }
 
-.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip {
-  @apply !border-t-primary-700;
+/* Leaflet popup styles */
+.leaflet-popup-content-wrapper {
+  border-radius: 8px;
+  padding: 0;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.mapboxgl-popup-anchor-left .mapboxgl-popup-tip {
-  @apply !border-r-primary-700;
+.leaflet-popup-content {
+  margin: 0;
+  border-radius: 8px;
+  font-family: inherit;
 }
 
-.mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
-  @apply !border-l-primary-700;
+/* Remove default Leaflet popup tip */
+.leaflet-popup-tip {
+  display: none;
+}
+
+/* Fix Leaflet popup close button */
+.leaflet-popup-close-button {
+  color: #666 !important;
+  font-size: 18px !important;
+  font-weight: bold !important;
+  right: 8px !important;
+  top: 8px !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: #333 !important;
 }
 
 .marker-popup {

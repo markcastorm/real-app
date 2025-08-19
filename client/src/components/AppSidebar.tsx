@@ -6,11 +6,11 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarHeader,
+  SidebarFooter,
 } from "@/components/ui/sidebar";
 import {
   Home,
@@ -18,9 +18,12 @@ import {
   FileText,
   Settings,
   Building,
-  Plus,
   Users,
+  DollarSign,
+  CreditCard,
   BarChart3,
+  Grid3X3,
+  List,
 } from "lucide-react";
 
 interface AppSidebarProps {
@@ -55,14 +58,9 @@ const AppSidebar: React.FC<AppSidebarProps> = ({ userType }) => {
 
   const managerItems = [
     {
-      title: "My Properties",
+      title: "Properties",
       url: "/managers/properties",
       icon: Building,
-    },
-    {
-      title: "Add Property",
-      url: "/managers/newproperty",
-      icon: Plus,
     },
     {
       title: "Applications",
@@ -70,9 +68,19 @@ const AppSidebar: React.FC<AppSidebarProps> = ({ userType }) => {
       icon: FileText,
     },
     {
-      title: "Analytics",
-      url: "/managers/analytics",
-      icon: BarChart3,
+      title: "Tenants",
+      url: "/managers/tenants",
+      icon: Users,
+    },
+    {
+      title: "Billing History",
+      url: "/managers/billing",
+      icon: DollarSign,
+    },
+    {
+      title: "Payment Methods",
+      url: "/managers/payments",
+      icon: CreditCard,
     },
     {
       title: "Settings",
@@ -84,40 +92,63 @@ const AppSidebar: React.FC<AppSidebarProps> = ({ userType }) => {
   const items = userType === "tenant" ? tenantItems : managerItems;
 
   return (
-    <Sidebar>
-      <SidebarHeader>
-        <div className="flex items-center gap-2 px-2 py-2">
-          <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center">
-            <Home className="h-5 w-5 text-white" />
+    <Sidebar className="border-r border-gray-200">
+      {/* Header with Logo */}
+      <SidebarHeader className="border-b border-gray-200 px-6 py-4">
+        <Link href="/" className="flex items-center gap-3">
+          <div className="h-8 w-8 bg-gray-900 rounded-lg flex items-center justify-center">
+            <span className="text-white font-bold text-sm">BC</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-semibold">RealEstate</span>
-            <span className="text-xs text-gray-500 capitalize">{userType}</span>
+            <span className="text-lg font-bold text-gray-900">BASECLUB</span>
           </div>
-        </div>
+        </Link>
       </SidebarHeader>
       
-      <SidebarContent>
+      {/* Main Navigation */}
+      <SidebarContent className="px-3 py-4">
         <SidebarGroup>
-          <SidebarGroupLabel>
-            {userType === "tenant" ? "Tenant Dashboard" : "Manager Dashboard"}
-          </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
-              {items.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={pathname === item.url}>
-                    <Link href={item.url}>
-                      <item.icon size={20} />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+            <SidebarMenu className="space-y-1">
+              {items.map((item) => {
+                const isActive = pathname === item.url;
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton 
+                      asChild 
+                      size="lg"
+                      className={`
+                        w-full justify-start px-3 py-3 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-all duration-200
+                        ${isActive 
+                          ? 'bg-gray-900 text-white hover:bg-gray-800 hover:text-white shadow-sm' 
+                          : ''
+                        }
+                      `}
+                    >
+                      <Link href={item.url} className="flex items-center gap-3 w-full">
+                        <item.icon 
+                          size={20} 
+                          className={`
+                            ${isActive ? 'text-white' : 'text-gray-500'}
+                          `}
+                        />
+                        <span className="font-medium text-sm">{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      {/* Footer - Optional user info or additional actions */}
+      <SidebarFooter className="border-t border-gray-200 p-4">
+        <div className="text-xs text-gray-500 text-center">
+          {userType === "manager" ? "Manager Dashboard" : "Tenant Portal"}
+        </div>
+      </SidebarFooter>
     </Sidebar>
   );
 };
