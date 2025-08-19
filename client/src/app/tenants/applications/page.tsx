@@ -3,7 +3,6 @@
 import React from "react";
 import { useAuth } from "@/app/(auth)/authProvider";
 import { useGetTenantApplicationsQuery } from "@/state/api";
-import Header from "@/components/Header";
 import Loading from "@/components/Loading";
 import { FileText, Calendar, MapPin, DollarSign, User, Clock, CheckCircle, XCircle, AlertCircle } from "lucide-react";
 
@@ -45,7 +44,7 @@ const ApplicationsPage = () => {
 
   if (error) {
     return (
-      <div className="dashboard-container">
+      <div className="min-h-screen bg-gray-50">
         <div className="text-center py-8">
           <p className="text-red-500">Error loading applications</p>
         </div>
@@ -54,11 +53,31 @@ const ApplicationsPage = () => {
   }
 
   return (
-    <div className="dashboard-container">
-      <Header name="My Applications" />
-      
-      {applications && applications.length > 0 ? (
-        <div className="space-y-6 mt-6">
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-blue-100 rounded-lg">
+              <FileText className="h-6 w-6 text-blue-600" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-semibold text-gray-900">My Applications</h1>
+              <p className="text-gray-600">Track your rental applications</p>
+            </div>
+          </div>
+          {applications && applications.length > 0 && (
+            <div className="text-sm text-gray-500">
+              {applications.length} application{applications.length !== 1 ? 's' : ''}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="p-6">
+        {applications && applications.length > 0 ? (
+        <div className="space-y-6">
           {applications.map((application: any) => (
             <div
               key={application.id}
@@ -186,12 +205,13 @@ const ApplicationsPage = () => {
           </p>
           <a
             href="/tenants/residences"
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary/90"
+            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-gray-900 hover:bg-gray-800 transition-colors"
           >
             Browse Properties
           </a>
         </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };

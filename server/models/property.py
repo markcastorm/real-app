@@ -8,6 +8,7 @@ from .database import db
 class PropertyType(enum.Enum):
     APARTMENT = "apartment"
     HOUSE = "house"
+    VILLA = "villa"
     CONDO = "condo"
     TOWNHOUSE = "townhouse"
     STUDIO = "studio"
@@ -63,11 +64,12 @@ class Property(db.Model):
     
     id = Column(Integer, primary_key=True)
     manager_cognito_id = Column('managerCognitoId', String, nullable=False)  # Match Prisma schema
+    manager_id = Column(Integer, ForeignKey('Manager.id'), nullable=True)  # New field for direct reference
     location_id = Column('locationId', Integer, ForeignKey('Location.id'), nullable=False)
     
     name = Column(String, nullable=False)  # Match Prisma schema
     description = Column(String, nullable=False)  # Match Prisma schema 
-    property_type = Column('propertyType', Enum(PropertyType), nullable=False)
+    property_type = Column('propertyType', String, nullable=False)
     beds = Column(Integer, nullable=False)
     baths = Column(Numeric, nullable=False)  # DOUBLE PRECISION in Prisma
     square_feet = Column('squareFeet', Integer, nullable=False)
@@ -104,7 +106,7 @@ class Property(db.Model):
             'name': self.name,
             'title': self.name,  # Alias for API compatibility
             'description': self.description,
-            'property_type': self.property_type.value if self.property_type else None,
+            'property_type': self.property_type,
             'beds': self.beds,
             'bedrooms': self.beds,  # Alias for API compatibility
             'baths': float(self.baths) if self.baths else None,

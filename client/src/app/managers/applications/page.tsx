@@ -27,10 +27,7 @@ const ManagerApplicationsPage = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [propertyFilter, setPropertyFilter] = useState("all");
   
-  const { data: applications, isLoading, error } = useGetManagerApplicationsQuery(
-    user?.cognitoInfo?.userId || "",
-    { skip: !user?.cognitoInfo?.userId }
-  );
+  const { data: applications, isLoading, error } = useGetManagerApplicationsQuery();
 
   const [updateStatus] = useUpdateApplicationStatusMutation();
 

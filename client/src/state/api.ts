@@ -117,8 +117,8 @@ export const api = createApi({
       query: (id) => `/properties/${id}`,
       providesTags: ["Properties"],
     }),
-    getManagerProperties: build.query<any[], string>({
-      query: (managerId) => `/managers/${managerId}/properties`,
+    getManagerProperties: build.query<any[], void>({
+      query: () => `/managers/properties`,
       providesTags: ["Properties"],
     }),
     getTenantFavorites: build.query<any[], void>({
@@ -158,8 +158,8 @@ export const api = createApi({
       query: (tenantId) => `/tenants/${tenantId}/applications`,
       providesTags: ["Applications"],
     }),
-    getManagerApplications: build.query<any[], string>({
-      query: (managerId) => `/managers/${managerId}/applications`,
+    getManagerApplications: build.query<any[], void>({
+      query: () => `/managers/applications`,
       providesTags: ["Applications"],
     }),
     updateApplicationStatus: build.mutation<any, { id: number; status: string }>({
